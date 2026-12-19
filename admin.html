@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-arabic@5/600.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;background:#F4F2EE;color:#1B2338;line-height:1.55;padding-bottom:110px}
+.bar{position:sticky;top:0;z-index:10;background:#1B2338;color:#F4EFE7;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bar b{font-size:16px}.bar small{display:block;color:#C9A96E;font-size:12px}
+.bar a,.bar button{color:#E6CD98;background:none;border:1px solid rgba(230,205,152,.35);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #E9E3D8;border-radius:18px;padding:16px;margin-bottom:14px}
+.card h3{font-size:15px;color:#A8844A;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:12.5px;color:#6B6A70;margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #DDD5C7;border-radius:12px;background:#FCFBF9;color:#1B2338}
+input:focus,textarea:focus,select:focus{outline:2px solid #C9A96E;border-color:transparent}
+input[dir=ltr]{text-align:left}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.day{background:#FAF7F2;border-radius:12px;padding:8px;margin-top:8px}
+.day-top{display:flex;gap:8px;align-items:center}
+.day-top select{flex:1;min-width:0}
+.day-times{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}
+.day-times span{display:block;font-size:11.5px;color:#8A8790;margin-bottom:2px}
+input[type=time]{min-width:0;-webkit-appearance:none;appearance:none;min-height:44px}
+.item{border:1px dashed #DDD5C7;border-radius:14px;padding:10px 12px;margin-top:10px;position:relative}
+.rm{background:#FBEDEC;color:#B3261E;border:0;border-radius:10px;width:38px;height:38px;font-size:18px;cursor:pointer;flex:0 0 38px}
+.add{margin-top:10px;width:100%;padding:10px;border:1.5px dashed #C9A96E;background:#FBF7EF;color:#8C6A3A;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.item-h{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
+.hint{font-size:12px;color:#8A8790;margin-top:4px}
+.save{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(244,242,238,.92);backdrop-filter:blur(8px);border-top:1px solid #E9E3D8}
+.save button{display:block;max-width:560px;margin:0 auto;width:100%;padding:15px;border:0;border-radius:14px;background:#1B2338;color:#F4EFE7;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.save button:disabled{opacity:.6}
+.login{max-width:420px;margin:60px auto;padding:0 18px;text-align:center}
+.login h1{font-size:22px;margin-bottom:6px}.login p{color:#6B6A70;font-size:14px;margin-bottom:18px}
+.login button{margin-top:12px;width:100%;padding:14px;border:0;border-radius:14px;background:#1B2338;color:#F4EFE7;font:inherit;font-weight:600;font-size:16px}
+.msg{margin-top:12px;font-size:13.5px;color:#B3261E;min-height:20px}
+.toast{position:fixed;top:70px;left:50%;transform:translate(-50%,-10px);opacity:0;background:#1B2338;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:50;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#B3261E}
+.photo{display:flex;gap:14px;align-items:center}
+.photo img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff;outline:1.5px solid #C9A96E;background:#eee}
+.photo label.btnf{display:inline-block;margin:0;padding:10px 14px;background:#F5EEE2;color:#5B4524;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
+.hidden{display:none}
+.lock{font-size:34px;margin-bottom:8px}
+.login label{text-align:start}
+.pin{text-align:center;font-size:26px;letter-spacing:10px;direction:ltr}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login hidden">
+  <div class="lock">🔒</div>
+  <h1>لوحة التحكم</h1>
+  <p>أدخل رمز الدخول</p>
+  <input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••">
+  <button id="loginBtn" type="button">دخول</button>
+  <div class="msg" id="loginMsg"></div>
+</div>
+
+<div id="setupView" class="login hidden">
+  <div class="lock">⚙️</div>
+  <h1>تجهيز لوحة التحكم</h1>
+  <p>هذي الخطوة مرة وحدة بس. بعدها الدخول يكون بالرمز فقط.</p>
+  <label>مفتاح GitHub</label>
+  <input id="setTok" type="password" dir="ltr" placeholder="github_pat_..." autocomplete="off">
+  <label>رمز الدخول</label>
+  <input id="setPin" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+  <label>أعد كتابة الرمز</label>
+  <input id="setPin2" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+  <button id="setupBtn" type="button">تجهيز</button>
+  <div class="msg" id="setupMsg"></div>
+</div>
+
+<div id="editView" class="hidden">
+  <div class="bar">
+    <div><b>لوحة التحكم</b><small id="repoLbl"></small></div>
+    <div style="display:flex;gap:6px">
+      <a id="viewLink" href="./" target="_blank">عرض الصفحة</a>
+      <button id="pinBtn" type="button">تغيير الرمز</button>
+      <button id="logoutBtn" type="button">خروج</button>
+    </div>
+  </div>
+  <div class="wrap" id="form"></div>
+  <div class="save"><button id="saveBtn" type="button">حفظ ونشر التعديلات</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // ---- repo is detected from the page address: <owner>.github.io/<repo>/admin.html ----
+  const OWNER = location.hostname.split('.')[0];
+  const REPO = location.pathname.split('/').filter(Boolean)[0];
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+  const KEY = 'admin_token_' + OWNER + '_' + REPO;
+  const DAYS = [['sat','السبت'],['sun','الأحد'],['mon','الاثنين'],['tue','الثلاثاء'],['wed','الأربعاء'],['thu','الخميس'],['fri','الجمعة']];
+
+  let token = '', data = null, sha = null;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const toast = (m, err) => { const t = $('toast'); t.textContent = m; t.className = 'toast show' + (err?' err':''); clearTimeout(t._h); t._h = setTimeout(()=>t.className='toast', 3200); };
+
+  const b64enc = str => { const bytes = new TextEncoder().encode(str); let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin); };
+  const b64dec = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g,'')), c => c.charCodeAt(0)));
+  const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+  async function gh(path, opts={}){
+    const auth = opts.anon ? {} : { 'Authorization':'Bearer ' + token };
+    const r = await fetch(API + path + (opts.method ? '' : '?ref=main&t=' + Date.now()), {
+      method: opts.method, body: opts.body, cache:'no-store',
+      headers:{ ...auth, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' }
+    });
+    if (!r.ok) { const e = new Error(r.status); e.status = r.status; throw e; }
+    return r.json();
+  }
+
+  // ---- PIN lock: the GitHub key is stored encrypted with the PIN (AES-GCM, PBKDF2) ----
+  const ITER = 600000;
+  async function deriveKey(pin, salt){
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:ITER, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  }
+  async function lockToken(tok, pin){
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, await deriveKey(pin, salt), new TextEncoder().encode(tok));
+    return {v:1, iter:ITER, salt:toB64(salt), iv:toB64(iv), ct:toB64(ct)};
+  }
+  async function unlockToken(box, pin){
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(box.iv)}, await deriveKey(pin, fromB64(box.salt)), fromB64(box.ct));
+    return new TextDecoder().decode(pt);
+  }
+  async function readBox(){
+    try { const f = await gh('admin-key.json', {anon:true}); return {box: JSON.parse(b64dec(f.content)), sha: f.sha}; }
+    catch(e){
+      if (e.status === 404) return null;
+      const r = await fetch('admin-key.json?t=' + Date.now(), {cache:'no-store'});   // fallback if API is rate-limited
+      if (r.status === 404) return null;
+      if (!r.ok) throw e;
+      return {box: await r.json(), sha: null};
+    }
+  }
+  async function saveBox(pin){
+    const box = await lockToken(token, pin);
+    let ksha; try { ksha = (await gh('admin-key.json')).sha; } catch(e){}
+    await gh('admin-key.json', {method:'PUT', body: JSON.stringify({message:'Update admin lock', content:b64enc(JSON.stringify(box)), sha:ksha, branch:'main'})});
+  }
+
+  async function load(){ const f = await gh('content.json'); sha = f.sha; data = JSON.parse(b64dec(f.content)); }
+  function show(v){ ['login','setup','edit'].forEach(n => $(n+'View').classList.toggle('hidden', n!==v)); $('repoLbl').textContent = OWNER + '/' + REPO; }
+
+  async function start(){
+    try { token = sessionStorage.getItem(KEY) || ''; } catch(e){}
+    if (token) { try { await load(); show('edit'); build(); return; } catch(e){ token=''; } }
+    let k; try { k = await readBox(); } catch(e){ show('login'); $('loginMsg').textContent = 'تعذر الاتصال، حدّث الصفحة'; return; }
+    show(k ? 'login' : 'setup');
+    setTimeout(() => (k ? $('pinIn') : $('setTok')).focus(), 50);
+  }
+
+  $('loginBtn').onclick = async () => {
+    const pin = $('pinIn').value.trim(), btn = $('loginBtn'); if (!pin) return;
+    btn.disabled = true; btn.textContent = 'جاري التحقق...'; $('loginMsg').textContent = '';
+    try {
+      const k = await readBox();
+      try { token = await unlockToken(k.box, pin); } catch(e){ throw {pin:true}; }
+      await load();
+      try { sessionStorage.setItem(KEY, token); } catch(e){}
+      $('pinIn').value = ''; show('edit'); build();
+    } catch(e){
+      $('loginMsg').textContent = e.pin ? 'الرمز غير صحيح' : (e.status === 401 || e.status === 403) ? 'انتهت صلاحية مفتاح GitHub — يحتاج تجهيز من جديد' : 'تعذر الاتصال، حاول مرة ثانية';
+      if (e.status === 401) { /* expired GitHub key */ }
+    }
+    btn.disabled = false; btn.textContent = 'دخول';
+  };
+  $('pinIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+  $('setupBtn').onclick = async () => {
+    const tok = $('setTok').value.trim(), p1 = $('setPin').value.trim(), p2 = $('setPin2').value.trim(), m = $('setupMsg'), btn = $('setupBtn');
+    m.textContent = '';
+    if (!tok) return m.textContent = 'الصق مفتاح GitHub';
+    if (p1.length < 4) return m.textContent = 'الرمز لازم يكون 4 خانات أو أكثر';
+    if (p1 !== p2) return m.textContent = 'الرمزين مو متطابقين';
+    btn.disabled = true; btn.textContent = 'جاري التجهيز...';
+    try {
+      token = tok; await load(); await saveBox(p1);
+      try { sessionStorage.setItem(KEY, token); } catch(e){}
+      show('edit'); build(); toast('تم التجهيز ✓ الدخول من الحين بالرمز');
+    } catch(e){
+      token = '';
+      m.textContent = (e.status === 401 || e.status === 403) ? 'المفتاح غير صحيح أو ما عنده صلاحية Contents: Read and write' : e.status === 404 ? 'المفتاح ما عنده صلاحية على هذا الـ repo' : 'تعذر الاتصال، حاول مرة ثانية';
+    }
+    btn.disabled = false; btn.textContent = 'تجهيز';
+  };
+
+  $('pinBtn').onclick = async () => {
+    const p1 = prompt('اكتب الرمز الجديد (4 خانات أو أكثر)'); if (p1 == null) return;
+    if (p1.trim().length < 4) return toast('الرمز لازم يكون 4 خانات أو أكثر', true);
+    const p2 = prompt('أعد كتابة الرمز الجديد'); if (p2 == null) return;
+    if (p1.trim() !== p2.trim()) return toast('الرمزين مو متطابقين', true);
+    try { await saveBox(p1.trim()); toast('تم تغيير الرمز ✓'); } catch(e){ toast('ما تغير الرمز، حاول مرة ثانية', true); }
+  };
+  $('logoutBtn').onclick = () => { try { sessionStorage.removeItem(KEY); } catch(e){} token=''; data=null; start(); };
+
+  // ---------- form ----------
+  const bi = (path, label, ph={}) => {
+    const v = get(path) || {};
+    return `<label>${label}</label><div class="two">
+      <input data-p="${path}.ar" value="${esc(v.ar)}" placeholder="${esc(ph.ar||'عربي')}">
+      <input data-p="${path}.en" value="${esc(v.en)}" dir="ltr" placeholder="${esc(ph.en||'English')}"></div>`;
+  };
+  const one = (path, label, attrs='', hint='') =>
+    `<label>${label}</label><input data-p="${path}" value="${esc(get(path))}" ${attrs}>${hint?`<div class="hint">${hint}</div>`:''}`;
+
+  function get(path){ return path.split('.').reduce((o,k)=> o==null ? undefined : o[k], data); }
+  function set(path, val){
+    const ks = path.split('.'); let o = data;
+    ks.slice(0,-1).forEach((k,i)=>{ if (o[k]==null) o[k] = /^\d+$/.test(ks[i+1]) ? [] : {}; o = o[k]; });
+    o[ks[ks.length-1]] = val;
+  }
+
+  function build(){
+    data.clinics = data.clinics || []; data.services = data.services || []; data.credentials = data.credentials || []; data.socials = data.socials || {};
+    const photoSrc = `photo.jpg?v=${data.photoVersion||1}`;
+    $('form').innerHTML = `
+    <div class="card"><h3>الصورة الشخصية</h3>
+      <div class="photo"><img id="pv" src="${photoSrc}" onerror="this.style.visibility='hidden'">
+        <div><label class="btnf">تغيير الصورة<input id="photoIn" type="file" accept="image/*" hidden></label>
+        <div class="hint">تُقص تلقائياً بشكل مربع وتنحفظ مع زر الحفظ</div></div></div>
+    </div>
+
+    <div class="card"><h3>المعلومات الأساسية</h3>
+      ${bi('name','الاسم')}
+      ${bi('specialty','التخصص')}
+      ${bi('role','المنصب / الجهة')}
+      ${one('mawthooq','رقم ترخيص موثوق','dir="ltr" inputmode="numeric"','اتركه فاضي إذا ما تبي يظهر')}
+    </div>
+
+    <div class="card"><h3>الشهادات</h3>
+      ${data.credentials.map((c,i)=>`<div class="item"><div class="item-h"><span>شهادة ${i+1}</span><button class="rm" data-rm="credentials.${i}">×</button></div>${bi('credentials.'+i,'')}</div>`).join('')}
+      <button class="add" data-add="credentials">+ إضافة شهادة</button>
+    </div>
+
+    <div class="card"><h3>الخدمات</h3>
+      ${data.services.map((c,i)=>`<div class="item"><div class="item-h"><span>خدمة ${i+1}</span><button class="rm" data-rm="services.${i}">×</button></div>${bi('services.'+i,'')}</div>`).join('')}
+      <button class="add" data-add="services">+ إضافة خدمة</button>
+    </div>
+
+    <div class="card"><h3>العيادات والمواعيد</h3>
+      ${data.clinics.map((c,i)=>`<div class="item">
+        <div class="item-h"><span>${esc(c.name?.ar||'عيادة '+(i+1))}</span><button class="rm" data-rm="clinics.${i}">×</button></div>
+        ${bi(`clinics.${i}.city`,'المدينة')}
+        ${bi(`clinics.${i}.name`,'اسم العيادة')}
+        ${one(`clinics.${i}.whatsapp`,'رقم واتساب الحجز','dir="ltr" inputmode="tel" placeholder="05xxxxxxxx"')}
+        ${one(`clinics.${i}.map`,'رابط الموقع في Google Maps','dir="ltr" inputmode="url"')}
+        ${one(`clinics.${i}.booking`,'رابط الحجز أونلاين (اختياري)','dir="ltr" inputmode="url"')}
+        <label>أيام وساعات التواجد</label>
+        ${(c.schedule||[]).map((r,j)=>`<div class="day">
+          <div class="day-top"><select data-p="clinics.${i}.schedule.${j}.day">${DAYS.map(([k,n])=>`<option value="${k}" ${r.day===k?'selected':''}>${n}</option>`).join('')}</select>
+          <button class="rm" data-rm="clinics.${i}.schedule.${j}">×</button></div>
+          <div class="day-times"><div><span>من</span><input type="time" data-p="clinics.${i}.schedule.${j}.from" value="${esc(r.from)}"></div>
+          <div><span>إلى</span><input type="time" data-p="clinics.${i}.schedule.${j}.to" value="${esc(r.to)}"></div></div></div>`).join('')}
+        <button class="add" data-add="clinics.${i}.schedule">+ إضافة يوم</button>
+        ${bi(`clinics.${i}.note`,'ملاحظة تظهر إذا ما فيه أيام محددة')}
+      </div>`).join('')}
+      <button class="add" data-add="clinics">+ إضافة عيادة</button>
+    </div>
+
+    <div class="card"><h3>التواصل</h3>
+      ${one('customerService','رقم خدمة العملاء (واتساب)','dir="ltr" inputmode="tel"')}
+      ${one('email','الإيميل','dir="ltr" inputmode="email"')}
+      ${one('socials.snapchat','يوزر سناب شات','dir="ltr" placeholder="بدون @"')}
+      ${one('socials.instagram','يوزر إنستقرام','dir="ltr" placeholder="بدون @"')}
+      ${one('socials.tiktok','يوزر تيك توك','dir="ltr" placeholder="بدون @"','اترك أي خانة فاضية عشان يختفي زرها')}
+    </div>`;
+
+    $('form').querySelectorAll('[data-p]').forEach(el => el.addEventListener('input', () => {
+      let v = el.value; if (/^socials\./.test(el.dataset.p)) v = v.replace(/^@/,'').trim();
+      set(el.dataset.p, v);
+    }));
+    $('form').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+      if (!confirm('متأكد تبي تحذفه؟')) return;
+      const ks = b.dataset.rm.split('.'); const idx = +ks.pop(); get(ks.join('.')).splice(idx,1); build();
+    });
+    $('form').querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+      const p = b.dataset.add; let arr = get(p); if (!arr) { set(p, []); arr = get(p); }
+      if (p === 'clinics') arr.push({city:{ar:'',en:''},name:{ar:'',en:''},whatsapp:'',map:'',booking:'',schedule:[],note:{ar:'',en:''}});
+      else if (p.endsWith('schedule')) arr.push({day:'sat',from:'16:00',to:'21:00'});
+      else arr.push({ar:'',en:''});
+      build();
+    });
+    $('photoIn').onchange = onPhoto;
+  }
+
+  // ---------- photo ----------
+  let newPhoto = null;
+  function onPhoto(e){
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 600;
+      c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 600, 600);
+      const url = c.toDataURL('image/jpeg', .86); newPhoto = url.split(',')[1];
+      const pv = $('pv'); pv.style.visibility='visible'; pv.src = url;
+      toast('الصورة جاهزة، اضغط حفظ عشان تنشر');
+    };
+    img.src = URL.createObjectURL(f);
+  }
+
+  // ---------- save ----------
+  $('saveBtn').onclick = async () => {
+    const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+    try {
+      if (newPhoto) {
+        let psha; try { psha = (await gh('photo.jpg')).sha; } catch(e){}
+        await gh('photo.jpg', {method:'PUT', body: JSON.stringify({message:'Update photo', content:newPhoto, sha:psha, branch:'main'})});
+        data.photoVersion = Date.now(); newPhoto = null;
+      }
+      try { sha = (await gh('content.json')).sha; } catch(e){}
+      const r = await gh('content.json', {method:'PUT', body: JSON.stringify({message:'Update content', content:b64enc(JSON.stringify(data,null,2)+'\n'), sha, branch:'main'})});
+      sha = r.content.sha;
+      toast('تم الحفظ ✓ التعديلات تظهر في الصفحة خلال دقيقة أو دقيقتين');
+    } catch(e){
+      toast(e.status === 401 || e.status === 403 ? 'المفتاح ما عنده صلاحية تعديل' : e.status === 409 ? 'صار تعارض، حدّث الصفحة وجرب مرة ثانية' : 'ما انحفظ، تأكد من الإنترنت وجرب مرة ثانية', true);
+    }
+    btn.disabled = false; btn.textContent = 'حفظ ونشر التعديلات';
+  };
+
+  $('viewLink').href = './';
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "name": { "ar": "د. عزام الخليفة", "en": "Dr. Azzam Alkhalifah" },
+  "specialty": { "ar": "استشاري جلدية وتجميل", "en": "Dermatology & Aesthetics" },
+  "role": { "ar": "أستاذ مشارك ورئيس قسم الجلدية · جامعة القصيم", "en": "Associate Professor & Head of Dermatology · Qassim University" },
+  "credentials": [
+    { "ar": "البورد الفرنسي في الجلدية", "en": "French Board, Dermatology" },
+    { "ar": "دبلوم فرنسي في التجميل والليزر", "en": "French Diploma, Aesthetics & Laser" },
+    { "ar": "مدرّب معتمد في الحقن التجميلية", "en": "Certified Injectables Trainer" }
+  ],
+  "mawthooq": "737641",
+  "services": [
+    { "ar": "فيلر", "en": "Fillers" },
+    { "ar": "بوتوكس", "en": "Botox" },
+    { "ar": "محفزات الكولاجين", "en": "Collagen stimulators" },
+    { "ar": "الأمراض الجلدية", "en": "Medical dermatology" }
+  ],
+  "clinics": [
+    {
+      "city": { "ar": "بريدة", "en": "Buraydah" },
+      "name": { "ar": "عيادات كيوبيلا", "en": "Qbella Clinics" },
+      "whatsapp": "966580878080",
+      "map": "https://maps.app.goo.gl/Zphp6YSbpUnNCmkE9",
+      "booking": "https://qbella.sa/ar/account/book",
+      "schedule": [
+        { "day": "sat", "from": "15:00", "to": "20:00" },
+        { "day": "sun", "from": "16:00", "to": "20:00" },
+        { "day": "tue", "from": "15:00", "to": "20:00" }
+      ],
+      "note": { "ar": "", "en": "" }
+    },
+    {
+      "city": { "ar": "الرياض", "en": "Riyadh" },
+      "name": { "ar": "عيادات إيليڤيت", "en": "Elevate Clinics" },
+      "whatsapp": "966530208181",
+      "map": "https://maps.app.goo.gl/rN3au5mDR41k6WV78",
+      "booking": "",
+      "schedule": [],
+      "note": { "ar": "للاستفسار عن الأيام المتاحة تواصل عبر الواتساب", "en": "Message us on WhatsApp for available days" }
+    }
+  ],
+  "customerService": "966535533563",
+  "socials": { "snapchat": "azzam_derm", "instagram": "azzam_derm", "tiktok": "azzam_derm" },
+  "email": "alkhalifah.azzam@gmail.com"
+}
